@@ -1,4 +1,4 @@
-# Let's Be Friend · v0.1
+# Let's Be Friend · v0.2
 
 Three.js tabanlı yerel masa oyunları platformu.
 
@@ -10,10 +10,15 @@ Node.js 20+ kurulu olmalı. Windows: depoyu indir/klonla, `start.bat` çalışt�
 - Kızma Birader: 2–4 oyuncu, masa kodu, hazır durumu, sunucu otoriteli zar ve hamle doğrulama.
 - Renkli Kartlar, Okey, 101 Okey katalogda geliştirme aşamasında.
 - Basitleştirilmiş kurallar: 6 ile piyon çıkarma; 6 veya rakip yakalamada ek sıra; başlangıç karelerinde yakalama yok; tam sayı ile bitirme. Blok ve üç ardışık 6 kuralı yok. Oyuncu ayrılırsa oyun bekleme odasına döner.
-- Hesap, bulut, harici sunucu yok. Ayrı tarayıcı sekmeleriyle aynı bilgisayarda test mümkün; tek ekran sıra ile oynama henüz yok.
+- Hesap, bulut, harici sunucu yok. Tek cihazda 2–4 kişi sırayla oynayabilir; yerel oyun durumu tarayıcı belleğindedir, sunucuya hamle gönderilmez.
 
 ## Mimari
 `public/`: salon, arayüz, Three.js; `shared/`: oyun kuralları; `server.js`: HTTP/WebSocket ve masa yönetimi; `test/`: birim testleri (`npm test`).
 
+## v0.2
+- Tek cihazda sıra ile oynama, özel oyuncu adları.
+- Son zarın görünür kalması, zar göstergesi animasyonu, piyonların kare kare ilerlemesi, oynanabilir piyon halkaları, yığılmış piyonların ayrı görünmesi, bitiş sayacı.
+- Hareket azaltma tercihine uyum. Zar animasyonu fizik simülasyonu değildir.
+
 ## Sonraki hedefler
-Cihaz testi, zar/piyon animasyonu, yeniden bağlantı ve kayıt, kart/taş motorları, Renkli Kartlar, Okey, 101, botlar ve ortak ekran.
+Cihaz testi, fiziksel zar, yeniden bağlantı ve kayıt, kart/taş motorları, Renkli Kartlar, Okey, 101, botlar ve ortak ekran.

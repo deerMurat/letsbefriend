@@ -1,5 +1,6 @@
 
 import http from 'node:http';
+import {spawn} from 'node:child_process';
 import {readFile} from 'node:fs/promises';
 import {networkInterfaces} from 'node:os';
 import {randomInt,randomUUID} from 'node:crypto';
@@ -22,4 +23,4 @@ else if(m.type==='reset'){if(r.host!==ws.id)throw Error('Yalnızca ev sahibi.');
 else if(m.type==='roll'&&r.game)roll(r.game,i,randomInt(1,7));
 else if(m.type==='move'&&r.game)move(r.game,i,m.index);
 else throw Error('Geçersiz işlem.');publish(r)}catch(e){send(ws,{type:'error',message:e.message||'İşlem başarısız.'})}});ws.on('close',()=>leave(ws));ws.on('error',()=>leave(ws))});
-server.listen(port,'0.0.0.0',()=>{console.log("Let's Be Friend: http://localhost:"+port);addresses().forEach(a=>console.log('Yerel ağ: '+a))});
+server.listen(port,'0.0.0.0',()=>{console.log("Let's Be Friend: http://localhost:"+port);addresses().forEach(a=>console.log('Yerel ağ: '+a));if(process.env.OPEN_BROWSER==='1'&&process.platform==='win32'){const child=spawn('explorer.exe',['http://localhost:'+port],{detached:true,stdio:'ignore'});child.on('error',()=>{});child.unref()}});
