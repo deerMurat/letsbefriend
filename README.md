@@ -1,4 +1,4 @@
-# Let's Be Friend · v0.2
+# Let's Be Friend · v0.3
 
 Three.js tabanlı yerel masa oyunları platformu.
 
@@ -19,6 +19,14 @@ Node.js 20+ kurulu olmalı. Windows: depoyu indir/klonla, `start.bat` çalışt�
 - Tek cihazda sıra ile oynama, özel oyuncu adları.
 - Son zarın görünür kalması, zar göstergesi animasyonu, piyonların kare kare ilerlemesi, oynanabilir piyon halkaları, yığılmış piyonların ayrı görünmesi, bitiş sayacı.
 - Hareket azaltma tercihine uyum. Zar animasyonu fizik simülasyonu değildir.
+
+## v0.3 — Vampir Köylü
+- Yerel ağda 5–12 oyuncu; herkes kendi cihazından katılır. Tek cihaz modu Kızma Birader içindir.
+- 5–7 oyuncuda 1, 8–10 oyuncuda 2, 11–12 oyuncuda 3 vampir; ayrıca doktor, kahin ve köylüler.
+- Rastgele gizli rol, rol onayı, gece seçimi, yüz yüze gündüz tartışması, ev sahibi tarafından açılan gizli oylama ve otomatik kazanan.
+- Doktor kendisini koruyabilir. Kahin sadece kendisine gösterilen vampir/vampir değil bilgisini alır. Eşit en yüksek oyda kimse elenmez. Vampirler yaşayan diğer oyunculara sayıca eşit veya üstün olduğunda kazanır.
+- Elenen roller oyun sonuna kadar gizli. Oyunculara yalnızca kendi rolü, vampir müttefikleri ve kendi özel bilgileri gönderilir. Ev sahibi bilgisayarda sunucu belleğine erişen kişi rolleri görebilir; güvenilen yerel ağ için tasarlanmıştır.
+- Üç boyutlu gece/gündüz köy sahnesi, gizlenebilir rol kartı ve seçim arayüzü. Bağlantı koparsa masa beklemeye döner.
 
 ## Sonraki hedefler
 Cihaz testi, fiziksel zar, yeniden bağlantı ve kayıt, kart/taş motorları, Renkli Kartlar, Okey, 101, botlar ve ortak ekran.
