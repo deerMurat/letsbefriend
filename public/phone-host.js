@@ -1,7 +1,7 @@
 
 import {makeRoom} from '/shared/phone-room.js';
 const randomInt=(min,max)=>{const range=max-min,limit=4294967296-4294967296%range,a=new Uint32Array(1);do{crypto.getRandomValues(a)}while(a[0]>=limit);return min+a[0]%range};
-const prefix='letsbefriend-pwa-v3-';
+const prefix='letsbefriend-pwa-v4-';
 export function phoneTransport(receive,status){
  let peer=null,guest=null,engine=null,hostId=null,pending=false,epoch=0,timeout=0;const clients=new Map();
  const error=message=>receive({type:'error',message});
