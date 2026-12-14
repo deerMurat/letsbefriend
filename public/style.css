@@ -12,3 +12,26 @@ select{font:inherit;display:block;width:100%;margin-top:6px;padding:12px;border:
 @media(max-width:520px){.room-grid aside{order:-1}.village-room #board{height:230px}.village-room aside{padding:12px}.village-room .player{padding:8px 0}.village-room #players{max-height:185px;overflow:auto}}
 
 #bots{display:block;margin-top:12px;background:#a86b35;box-shadow:0 3px 0 #744723}#bot-fields label+label{display:block;margin-top:12px}.room-grid:not(.village-room .room-grid) aside{order:0}@media(max-width:520px){.hero{min-height:550px}#hero-art{inset:330px 0 0 0}#room:not(.village-room) .room-grid aside{order:0}#room:not(.village-room) #board{height:min(95vw,52vh)}#room:not(.village-room) .player{padding:7px 0}#room:not(.village-room) #actions{grid-template-columns:1fr 1fr;align-items:center}#room:not(.village-room) .moves{grid-column:1/-1}#room:not(.village-room) .dice{min-height:60px;font-size:48px}}
+
+/* Active Ludo table: no page scroll, fixed responsive viewport. */
+body.playing-ludo{overflow:hidden;overscroll-behavior:none}body.playing-ludo>header,body.playing-ludo>footer{display:none}
+body.playing-ludo main{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));overflow:hidden}
+body.playing-ludo #room{height:100%;display:flex;flex-direction:column;min-height:0;gap:7px}
+body.playing-ludo #room>.section-title{margin:0;align-items:center;flex:none}body.playing-ludo #room>.section-title .eyebrow{display:none}body.playing-ludo #room-title{font-size:clamp(18px,4vw,28px);margin:0}body.playing-ludo #room-code{font-size:11px;line-height:1.2}body.playing-ludo #leave{font-size:11px;min-height:36px;padding:7px 10px}
+body.playing-ludo .room-grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,260px);grid-template-rows:minmax(0,1fr);gap:8px}
+body.playing-ludo .board-panel{display:flex;flex-direction:column;min-height:0;min-width:0;border-radius:14px}
+body.playing-ludo #board{height:auto;min-height:0;flex:1;touch-action:none;position:relative}body.playing-ludo #board canvas{touch-action:none;user-select:none;-webkit-user-select:none}
+body.playing-ludo #hint{padding:6px;font-size:12px;line-height:1.2;min-height:26px;flex:none;color:#284d37}
+body.playing-ludo aside{padding:10px;min-height:0;display:flex;flex-direction:column;gap:5px;border-radius:12px}
+body.playing-ludo aside>h3{font-size:14px}body.playing-ludo #players{display:grid;gap:3px}
+body.playing-ludo .player{min-width:0;padding:6px;border:0;border-radius:9px;font-size:12px;background:#eeefe7;gap:5px}body.playing-ludo .player.active{background:#d9eacb;outline:1px solid #81a76b}
+body.playing-ludo .player span:nth-child(2){overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}body.playing-ludo .player small{font-size:10px;white-space:nowrap;flex:none}body.playing-ludo .dot{width:10px;height:10px}
+body.playing-ludo #log{margin:0;font-size:11px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.playing-ludo #actions{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:auto}body.playing-ludo #actions button{font-size:11px;min-height:32px;padding:6px 9px}body.playing-ludo .last-die{font-size:12px;font-weight:750;flex:1}
+body.playing-ludo #board.dice-in-flight{pointer-events:none}
+body.playing-ludo #room:not(.webgl-fallback) .accessible-roll:not(:focus),body.playing-ludo #room:not(.webgl-fallback) .accessible-moves:not(:focus-within){position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap;padding:0;margin:-1px}
+@media(max-width:800px) and (orientation:portrait){
+body.playing-ludo .room-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;gap:5px}
+body.playing-ludo aside{display:contents}body.playing-ludo aside>h3{display:none}body.playing-ludo #players{grid-row:1;grid-template-columns:repeat(2,minmax(0,1fr))}body.playing-ludo .board-panel{grid-row:2}body.playing-ludo #log{grid-row:3}body.playing-ludo #actions{grid-row:4;margin:0}
+}
+@media(max-height:500px) and (orientation:landscape){body.playing-ludo .room-grid{grid-template-columns:minmax(0,1fr) 210px}body.playing-ludo #room-title{font-size:17px}body.playing-ludo #room{gap:3px}body.playing-ludo aside{padding:5px;gap:3px}body.playing-ludo aside>h3{display:none}body.playing-ludo .player{padding:3px}body.playing-ludo #hint{padding:3px;min-height:20px}}
