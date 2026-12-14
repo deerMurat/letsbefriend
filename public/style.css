@@ -48,3 +48,12 @@ body.playing-ludo #room.table-first:not(.webgl-fallback) #actions{display:flex;f
 body.playing-ludo #room.table-first:not(.webgl-fallback) .last-die{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 body.playing-ludo #room.table-first:not(.webgl-fallback) #actions:empty{display:none}
 body.playing-ludo #room.table-first:not(.webgl-fallback) #hint{font-size:clamp(10px,2.7vw,14px)}
+
+#cards-mode{display:grid;gap:8px}#cards-mode label{display:flex;align-items:center;gap:8px}#cards-mode input{width:auto;accent-color:#245e45;margin:0}
+body.playing-ludo #room.cards-active .board-panel{background:#102335;border-color:#294451}
+body.playing-ludo #room.cards-active #hint{background:#183344;color:#f3e8ca;padding:5px}
+body.playing-ludo #room.cards-active:not(.webgl-fallback) .board-panel{border-radius:14px}
+body.playing-ludo #room.cards-active:not(.webgl-fallback) #actions{min-height:0;justify-content:flex-end}
+body.playing-ludo #room.cards-active:not(.webgl-fallback) #actions>button:not(.accessible-roll){font-size:11px;min-height:30px}
+body.playing-ludo #room.cards-active.webgl-fallback .accessible-moves{max-height:45vh;overflow:auto}
+body.playing-ludo #room.cards-active.webgl-fallback .room-grid{grid-template-rows:auto minmax(0,1fr) auto auto}
