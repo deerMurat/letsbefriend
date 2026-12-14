@@ -35,3 +35,5 @@ body.playing-ludo .room-grid{grid-template-columns:minmax(0,1fr);grid-template-r
 body.playing-ludo aside{display:contents}body.playing-ludo aside>h3{display:none}body.playing-ludo #players{grid-row:1;grid-template-columns:repeat(2,minmax(0,1fr))}body.playing-ludo .board-panel{grid-row:2}body.playing-ludo #log{grid-row:3}body.playing-ludo #actions{grid-row:4;margin:0}
 }
 @media(max-height:500px) and (orientation:landscape){body.playing-ludo .room-grid{grid-template-columns:minmax(0,1fr) 210px}body.playing-ludo #room-title{font-size:17px}body.playing-ludo #room{gap:3px}body.playing-ludo aside{padding:5px;gap:3px}body.playing-ludo aside>h3{display:none}body.playing-ludo .player{padding:3px}body.playing-ludo #hint{padding:3px;min-height:20px}}
+
+#room.rolling-dice #log,#room.rolling-dice .last-die{visibility:hidden}
