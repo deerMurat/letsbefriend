@@ -2,13 +2,13 @@
 import {mkdir,copyFile,readFile,writeFile,rm,readdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 await rm('dist',{recursive:true,force:true});await mkdir('dist/shared',{recursive:true});
-for(const name of ['app.js','village.js','phone-host.js','cards-table.js']){
+for(const name of ['app.js','village.js','phone-host.js','cards-table.js','okey101-table.js']){
  let src=await readFile('public/'+name,'utf8');
  src=src.replace(/(from |import\()'\//g,"$1'./").replace("register('/sw.js')","register('./sw.js')").replace("$('addresses').textContent=location.origin","$('addresses').textContent=new URL('./',location.href).href");
  await writeFile('dist/'+name,src);
 }
 for(const name of ['style.css','icon.svg'])await copyFile('public/'+name,'dist/'+name);
-for(const name of ['ludo.js','vampire.js','phone-room.js','cards.js'])await copyFile('shared/'+name,'dist/shared/'+name);
+for(const name of ['ludo.js','vampire.js','phone-room.js','cards.js','okey101.js'])await copyFile('shared/'+name,'dist/shared/'+name);
 await copyFile('node_modules/three/build/three.module.js','dist/three.js');
 try{await copyFile('node_modules/three/build/three.core.js','dist/three.core.js')}catch(e){if(e.code!=='ENOENT')throw e;await writeFile('dist/three.core.js','// Three build has no separate core.')}
 await copyFile('node_modules/peerjs/dist/peerjs.min.js','dist/peerjs.min.js');
@@ -19,7 +19,7 @@ const sw=`
 const ROOT=new URL(self.registration.scope);
 const PREFIX='letsbefriend:'+ROOT.pathname+':';
 const CACHE=PREFIX+'__BUILD_HASH__';
-const ASSETS=['./','app.js','style.css','village.js','phone-host.js','cards-table.js','shared/cards.js','shared/ludo.js','shared/vampire.js','shared/phone-room.js','three.js','three.core.js','peerjs.min.js','manifest.webmanifest','icon.svg'].map(p=>new URL(p,ROOT).href);
+const ASSETS=['./','app.js','style.css','village.js','phone-host.js','cards-table.js','okey101-table.js','shared/okey101.js','shared/cards.js','shared/ludo.js','shared/vampire.js','shared/phone-room.js','three.js','three.core.js','peerjs.min.js','manifest.webmanifest','icon.svg'].map(p=>new URL(p,ROOT).href);
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(url=>new Request(url,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(PREFIX)&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
