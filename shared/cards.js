@@ -99,6 +99,15 @@ export function cardsAct(g,i,m,rng,now=Date.now()){
 export function cardsView(g,i,now=Date.now()){
  return {hand:g.hands[i].map(c=>({...c})),counts:g.hands.map(h=>h.length),deckCount:g.deck.length,top:{...g.discard.at(-1)},turn:g.turn,direction:g.direction,color:g.color,pending:g.pending,drawn:g.turn===i?g.drawn:null,legal:legalCards(g,i),combo:g.combo,unoPending:g.unoPending,unoDeadline:g.unoUntil,unoRemaining:Math.max(0,g.unoUntil-now),unoAnimationRemaining:Math.max(0,g.unoAnimationUntil-now),winner:g.winner,ranking:[...g.ranking],seq:g.seq,event:JSON.parse(JSON.stringify(g.event)),stack:g.stack};
 }
+// Shared presentation state: never announce an actionable turn during another effect or UNO window.
+export function cardTurnState(view,me,animating=false){
+ if(!view)return 'waiting';
+ if(view.winner!==null)return 'ended';
+ if(view.ranking.includes(me))return 'ranked';
+ if(view.unoPending!==null)return 'uno';
+ if(view.turn!==me)return 'waiting';
+ return animating?'incoming':'ready';
+}
 export function cardBot(g,i,difficulty='normal',random=Math.random){
  if(g.unoPending===i)return {type:'uno'};
  const v=cardsView(g,i),choices=v.hand.filter(c=>v.legal.includes(c.id));
