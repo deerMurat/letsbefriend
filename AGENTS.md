@@ -9,7 +9,7 @@ Bu kurallar tüm oyunlar ve sonraki geliştirme oturumları için geçerlidir. K
 
 ## 2. Doğrudan etkileşim
 - Ana oyun nesneleri doğrudan dokunma, sürükleme, bırakma, kaydırma veya fare ile etkileşime girer. Genel amaçlı butonlar ana hamlelerin yerine geçmez.
-- Zar: parmak/fare ile kaydırarak fırlatılır; üç boyutlu döner, masaya düşer, durur, üstteki gerçek sonuca kamera yaklaşır ve ardından masaya geri döner.
+- Zar: doğrudan zar üzerinden parmak/fare ile kaydırarak fırlatılır; üç boyutlu döner, masaya düşer ve durur. Noktalar dışbükey değil, içbükey oyuk geometrisidir. Otomatik kamera zoom yapılmaz.
 - Piyonlar doğrudan seçilir, kartlar ve taşlar sürüklenir; geçerli hedefler belirgin gösterilir.
 - Görsel, sesli ve mümkünse dokunsal geri bildirim; animasyon sırasında yinelenen hamle engellenir. Klavye/erişilebilirlik alternatifleri korunabilir.
 - Oyun sonucu kural motorundan gelir; animasyon sonucu değiştirmez.
@@ -21,8 +21,8 @@ Bu kurallar tüm oyunlar ve sonraki geliştirme oturumları için geçerlidir. K
 
 ## 4. 3D görsel standart
 - Three.js ile gerçek 3D masa, tahta, zar, kart, taş, piyon, ortam ve oyun nesneleri. Düz 2D oyun alanı kullanılmaz.
-- HTML/CSS yalnızca bilgi, erişilebilirlik, menüler ve yardımcı kontroller için kullanılabilir.
-- Kamera, ışık, malzeme, gölge ve nesne animasyonları oyuna hizmet eder. Mobil performans ve okunabilirlik korunur.
+- Oyuncu isimleri, aktif sıra vurgusu, ilerleme ve oyun bilgileri mümkün olduğunca doğrudan 3D masa üzerinde gösterilir; ayrı HUD/panel yalnızca zorunlu olduğunda kullanılır. HTML/CSS erişilebilirlik, menüler ve yardımcı kontroller için kullanılabilir.
+- Kamera açısı kullanıcı tarafından değiştirilebilir; boş masa alanında sürükleme ile döndürme/eğim, zar ve piyon etkileşimlerinden ayrılır. Kamera, ışık, malzeme, gölge ve nesne animasyonları oyuna hizmet eder. Mobil performans ve okunabilirlik korunur.
 
 ## 5. Teslim ve kontrol
 - Her yeni oyun/özellik bu standartlara göre değerlendirilir. Öncelik: tek ekran, doğrudan etkileşim, 3D, doğal tempo.
