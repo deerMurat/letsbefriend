@@ -44,7 +44,8 @@ export function makeCardsTable(el,dispatch){
  cylinder(5.87,.45,'#51382e',0,-.42,0);cylinder(5.73,.15,'#caa879',0,-.12,0);cylinder(5.57,.12,'#174e50',0,0,0);
  const rim=new T.Mesh(getGeo('rim',()=>new T.TorusGeometry(5.36,.055,8,96)),mat('#b79b64'));rim.rotation.x=-Math.PI/2;rim.position.y=.08;table.add(rim);
  const center=new T.Mesh(getGeo('center',()=>new T.RingGeometry(1.68,1.72,64)),new T.MeshBasicMaterial({color:'#78d8ce',transparent:true,opacity:.4,side:T.DoubleSide}));center.rotation.x=-Math.PI/2;center.position.y=.075;table.add(center);
- const floor=new T.Mesh(getGeo('floor',()=>new T.PlaneGeometry(200,200)),mat('#102638'));floor.rotation.x=-Math.PI/2;floor.position.y=-.76;scene.add(floor);
+ for(const x of [-3.45,3.45])for(const z of [-3.45,3.45])cylinder(.26,.55,'#644638',x,-.61,z);
+const floor=new T.Mesh(getGeo('floor',()=>new T.PlaneGeometry(200,200)),mat('#102638'));floor.rotation.x=-Math.PI/2;floor.position.y=-.76;scene.add(floor);
  const faceGeo=getGeo('face',()=>new T.PlaneGeometry(1.18,1.76)),bodyGeo=getGeo('body',()=>new T.BoxGeometry(1.18,.055,1.76));
  const tempVec=new T.Vector3(),ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),-.34);
  function cardMesh(card,kind='back'){
@@ -86,7 +87,7 @@ export function makeCardsTable(el,dispatch){
   if(pendingWild!==null)colorTokens();
  }
  function colorTokens(){
-  for(let i=0;i<4;i++){const x=(i-1.5)*1.48;plaque(tokens,COLOR_NAMES[COLORS[i]],'',PALETTE[COLORS[i]],x,2.16,1.35,{type:'choose-color',color:COLORS[i]})}
+  for(let i=0;i<4;i++){const x=(i-1.5)*1.48;plaque(tokens,COLOR_NAMES[COLORS[i]],'',PALETTE[COLORS[i]],x,2.16,1.35,{type:'choose-color',color:COLORS[i]})}plaque(tokens,'İPTAL','','#405468',4.1,2.16,1.25,{type:'cancel-color'});
  }
  function draw(){if(!disposed)renderer.render(scene,camera)}
  function fit(){const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);const aspect=w/h;const half=6.05,vert=5.95;camera.left=-Math.max(half,vert*aspect);camera.right=-camera.left;camera.top=Math.max(vert,half/aspect);camera.bottom=-camera.top;camera.updateProjectionMatrix();orient();draw()}
@@ -97,6 +98,7 @@ export function makeCardsTable(el,dispatch){
   let duration=event.type==='deal'?1200:event.type==='draw'?Math.min(1300,620+(event.count||1)*100):event.type==='uno'?850:spec?spec.duration+multi*125:card?740:350;
   if(reduced())duration=180;
   const start=performance.now();lockUntil=start+duration;fx={event,start,duration};
+  if(event.type==='deal'){for(const c of handGroup.children)c.visible=false;fx.deal=true}
   if(event.type==='play'&&card){
    const fly=cardMesh(card);const from=event.actor===me?new T.Vector3(0,.45,3.65):seatPosition(event.actor,3.3);fly.position.copy(from);effects.add(fly);transients.push({mesh:fly,from,to:new T.Vector3(1.25,.29,0),start:0,end:.37,kind:'fly'});
    const top=pileGroup.children.at(-1);if(top)top.visible=false;fx.top=top;
@@ -107,7 +109,26 @@ export function makeCardsTable(el,dispatch){
     const geom=getGeo('fx'+type,()=>type==='ring'?new T.TorusGeometry(.08,.023,5,9):type==='shard'?new T.ConeGeometry(.07,.28,4):type==='star'?new T.OctahedronGeometry(.12):new T.SphereGeometry(.065,6,5));
     const mesh=new T.Mesh(geom,mat(colors[i%colors.length]));mesh.position.set(1.25,.3,0);effects.add(mesh);transients.push({mesh,a,dist,phase:i*.27,kind:shape,scale:.7+multi*.15})
    }
-   if(spec?.shape==='stack'){const copies=Math.min(12,event.pending||event.drawn|| (card.value==='draw4'?4:2));for(let i=0;i<copies;i++){const copy=cardMesh(null);copy.scale.setScalar(.55);copy.position.set(1.25,.5,0);effects.add(copy);transients.push({mesh:copy,from:new T.Vector3(1.25,.5+i*.05,0),to:seatPosition(event.drawTarget??view.turn,3),start:.25+i*.022,end:.85,kind:'fly'})}}
+   
+   if(!reduced()){
+    // Action-card signatures are actual 3D objects, not merely text changes.
+    if(spec?.shape==='shield'){
+     const pos=seatPosition((event.actor+view.direction+players.length)%players.length,2.85);
+     const barrier=new T.Mesh(getGeo('shield',()=>new T.CylinderGeometry(.93,.93,.08,32)),new T.MeshStandardMaterial({color:base,emissive:base,emissiveIntensity:.7,transparent:true,opacity:.88}));barrier.userData.fxMaterial=true;barrier.rotation.x=Math.PI/2;barrier.position.copy(pos);barrier.position.y=.95;effects.add(barrier);transients.push({mesh:barrier,kind:'barrier',pos:barrier.position.clone(),strength:multi});
+     const cross=plaque(effects,'⊘','', '#822e41',pos.x,pos.z,1.45);cross.position.y=.35;transients.push({mesh:cross,kind:'banner'});
+    }else if(spec?.shape==='vortex'){
+     for(let i=0;i<Math.min(4,multi+1);i++){const m=new T.Mesh(getGeo('reverse-ring',()=>new T.TorusGeometry(1,.075,8,64)),new T.MeshBasicMaterial({color:i%2?base:'#ffe6a3',transparent:true,opacity:.8}));m.userData.fxMaterial=true;m.rotation.x=-Math.PI/2;m.position.y=.3+i*.08;effects.add(m);transients.push({mesh:m,kind:'wave',index:i,strength:multi})}
+     for(let i=0;i<2;i++){const arrow=new T.Mesh(getGeo('arrow',()=>new T.ConeGeometry(.18,.52,4)),mat(base));effects.add(arrow);transients.push({mesh:arrow,kind:'arrow',index:i,strength:multi})}
+    }else if(spec?.shape==='rainbow'||card.value==='draw4'){
+     for(let k=0;k<4;k++){const m=new T.Mesh(getGeo('color-beam',()=>new T.CylinderGeometry(.11,.24,2,8)),new T.MeshBasicMaterial({color:PALETTE[COLORS[k]],transparent:true,opacity:.72}));m.userData.fxMaterial=true;effects.add(m);transients.push({mesh:m,kind:'beam',index:k,strength:multi})}
+    }
+    if(spec?.shape==='stack'){const copies=Math.min(16,event.pending||event.drawn||(card.value==='draw4'?4:2));for(let i=0;i<copies;i++){const copy=cardMesh(null);copy.scale.setScalar(.55);copy.position.set(1.25,.5,0);effects.add(copy);const to=event.pending?new T.Vector3(2.8,.38+i*.045,-.12):seatPosition(event.drawTarget??view.turn,3);transients.push({mesh:copy,from:new T.Vector3(1.25,.5+i*.05,0),to,start:.22+i*.018,end:.78,kind:'stack-fly',hold:!!event.pending})}}
+    if(!spec){
+     for(let i=0;i<Math.max(1,num);i++){const a=i/Math.max(1,num)*Math.PI*2;const ring=new T.Mesh(getGeo('number-mark',()=>new T.TorusGeometry(.18,.033,6,18)),mat(base));ring.rotation.x=-Math.PI/2;effects.add(ring);transients.push({mesh:ring,kind:'number',a,index:i,strength:multi})}
+    }
+    if(event.winner!==null&&event.winner!==undefined){for(let i=0;i<64;i++){const mesh=new T.Mesh(getGeo('confetti',()=>new T.BoxGeometry(.09,.025,.18)),mat(PALETTE[COLORS[i%4]]));effects.add(mesh);transients.push({mesh,kind:'confetti',a:i*.618*Math.PI*2,dist:1+(i%17)*.21,phase:i*.19,scale:1})}}
+   }
+
    const label=event.winner!==null&&event.winner!==undefined?'ZAFER!':spec?(event.pending?'+'+event.pending+' KART':spec.name):String(card.value)+' • '+COLOR_NAMES[palette];
    const subtitle=combo>1?'KOMBO ×'+combo+(combo>=5?' • EFSANE!':''):event.uno?'UNO!':'';
    const banner=plaque(effects,label,subtitle,base,0,-2.5,3.8);banner.position.y=.40;transients.push({mesh:banner,kind:'banner'});
@@ -120,31 +141,39 @@ export function makeCardsTable(el,dispatch){
   function tick(now){
    if(disposed)return;const t=clamp((now-start)/duration,0,1);
    for(const q of transients){const m=q.mesh;if(q.kind==='fly'){const p=clamp((t-q.start)/Math.max(.01,q.end-q.start),0,1);m.visible=t>=q.start&&p<1;m.position.lerpVectors(q.from,q.to,p);m.position.y+=Math.sin(p*Math.PI)*(.8+multi*.1);m.rotation.y=Math.sin(p*Math.PI)*.9}
-    else if(q.kind==='banner'){m.scale.setScalar(Math.min(1,t*7,(1-t)*6));m.visible=t>.21}
+    
+    else if(q.kind==='stack-fly'){const p=clamp((t-q.start)/Math.max(.01,q.end-q.start),0,1);m.visible=t>=q.start&&(p<1||q.hold);m.position.lerpVectors(q.from,q.to,p);m.position.y+=Math.sin(p*Math.PI)*.85;m.rotation.y=Math.sin(p*Math.PI)*1.3}
+    else if(q.kind==='barrier'){const p=clamp((t-.2)/.8,0,1),v=Math.sin(p*Math.PI);m.visible=t>.2;m.scale.setScalar(Math.max(.01,v)*(1+q.strength*.1));m.material.opacity=v*.9}
+    else if(q.kind==='wave'){const p=clamp((t-.18-q.index*.07)/.72,0,1);m.visible=p>0&&p<1;m.scale.setScalar(.6+p*(3.4+q.strength*.25));m.material.opacity=(1-p)*.8}
+    else if(q.kind==='arrow'){const p=clamp((t-.18)/.82,0,1),a=q.index*Math.PI+p*6.283*view.direction;m.visible=p>0&&p<1;m.position.set(Math.cos(a)*3.3,.35,Math.sin(a)*3.3);m.rotation.set(0,-a,Math.PI/2);m.scale.setScalar(Math.max(.01,Math.sin(p*Math.PI))*(1+q.strength*.2))}
+    else if(q.kind==='beam'){const p=clamp((t-.18)/.82,0,1),a=q.index*Math.PI/2+p*1.6,r=1+p*2.6;m.visible=p>0&&p<1;m.position.set(Math.cos(a)*r,.8,Math.sin(a)*r);m.scale.set(1+q.strength*.13,Math.max(.01,Math.sin(p*Math.PI))*(1+q.strength*.28),1+q.strength*.13);m.material.opacity=Math.sin(p*Math.PI)*.8}
+    else if(q.kind==='number'){const p=clamp((t-.15-q.index*.025)/.7,0,1),r=.65+1.6*p;m.visible=p>0&&p<1;m.position.set(1.25+Math.cos(q.a)*r,.23+Math.sin(p*Math.PI)*.8,Math.sin(q.a)*r);m.scale.setScalar(Math.max(.01,Math.sin(p*Math.PI))*1.4)}
+    else if(q.kind==='confetti'){const p=clamp((t-.15)/.85,0,1);m.visible=p>0&&p<1;m.position.set(Math.cos(q.a)*q.dist*p,.2+Math.sin(p*Math.PI)*(2.3+Math.sin(q.phase)),Math.sin(q.a)*q.dist*p);m.rotation.set(p*9+q.phase,p*7,p*4);m.scale.setScalar(Math.max(.1,1-p*.65))}
+    else if(q.kind==='banner'){m.scale.setScalar(Math.max(.001,Math.min(1,t*7,(1-t)*6)));m.visible=t>.21}
     else{const p=clamp((t-.24)/.76,0,1),a=q.a+(q.kind==='vortex'?p*7:0),r=q.dist*Math.sin(p*Math.PI*.8);m.visible=t>.24&&t<.98;m.position.set(1.25+Math.cos(a)*r,.25+Math.sin(Math.PI*p)*(.45+q.scale*.8)+Math.abs(Math.sin(q.phase))*p,Math.sin(a)*r);m.rotation.set(p*7,q.phase+p*3,p*4);m.scale.setScalar(Math.max(.01,Math.sin(Math.PI*p))*q.scale)}
    }
-   if(fx?.top&&t>.37)fx.top.visible=true;
-   draw();if(t<1)animation=requestAnimationFrame(tick);else{if(fx?.top)fx.top.visible=true;clearFx();draw()}
+   if(fx?.top&&t>.37)fx.top.visible=true;if(fx?.deal){for(const [i,c] of handGroup.children.entries())c.visible=t>=.40+i*.07}
+   draw();if(t<1)animation=requestAnimationFrame(tick);else{if(fx?.top)fx.top.visible=true;for(const c of handGroup.children)c.visible=true;clearFx();draw()}
   }animation=requestAnimationFrame(tick)
  }
  function setView(g,p,index){const previous=view,changed=!previous||g.seq!==previous.seq||g.top.id!==previous.top.id;view=g;players=p;me=index;if(changed){if(previous&&g.event.actor===me&&g.event.type==='play')armed=false;pendingWild=null;selected=null}
-  if(g.hand.length!==2)armed=false;rebuild();if(changed)launchFx(g.event,previous);else draw()
+  if(g.hand.length!==2)armed=false;if(changed){rebuild();launchFx(g.event,previous)}else{if(!busy()){rebuild();draw()}}
  }
  function busy(){return performance.now()<lockUntil}
  function send(m){if(busy())return;if(view.winner!==null)return;dispatch(m)}
  function play(id,color){if(!view.legal.includes(id))return;const card=view.hand.find(c=>c.id===id);if(!card)return;if(card.color==='wild'&&!color){pendingWild=id;rebuild();draw();return}pendingWild=null;send({type:'play-card',id,color,uno:armed});selected=null}
- function token(m){if(!m)return;if(m.type==='choose-color'){if(pendingWild!==null)play(pendingWild,m.color);return}if(m.type==='uno-token'){if(view.unoPending===me){send({type:'uno'});return}if(view.hand.length===2){armed=!armed;rebuild();draw()}return}if(view.turn!==me)return;send(m)}
+ function token(m){if(!m)return;if(m.type==='cancel-color'){pendingWild=null;rebuild();draw();return}if(m.type==='choose-color'){if(pendingWild!==null)play(pendingWild,m.color);return}if(m.type==='uno-token'){if(view.unoPending===me){send({type:'uno'});return}if(view.hand.length===2){armed=!armed;rebuild();draw()}return}if(view.turn!==me)return;send(m)}
  function rayAt(e){const r=renderer.domElement.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),camera);return ray}
  function hitAt(e){const hits=rayAt(e).intersectObjects([handGroup,pileGroup,tokens],true);for(const hit of hits){let o=hit.object;while(o&&!o.userData.kind)o=o.parent;if(o?.userData.kind)return o}return null}
  const canvas=renderer.domElement;
- canvas.addEventListener('pointerdown',e=>{if(!e.isPrimary||!view)return;unlock();const hit=hitAt(e);gesture={id:e.pointerId,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,hit,moved:false};if(!busy()&&!pendingWild&&hit?.userData.kind==='hand'&&hit.userData.legal){drag=hit;drag.position.y=.55;drag.scale.setScalar(1.10);draw()}try{canvas.setPointerCapture(e.pointerId)}catch{}});
+ canvas.addEventListener('pointerdown',e=>{if(!e.isPrimary||!view)return;unlock();const hit=hitAt(e);gesture={id:e.pointerId,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,hit,moved:false};if(!busy()&&pendingWild===null&&hit?.userData.kind==='hand'&&hit.userData.legal){drag=hit;drag.position.y=.55;drag.scale.setScalar(1.10);draw()}try{canvas.setPointerCapture(e.pointerId)}catch{}});
  canvas.addEventListener('pointermove',e=>{if(!gesture||gesture.id!==e.pointerId)return;const dx=e.clientX-gesture.lx,dy=e.clientY-gesture.ly;gesture.lx=e.clientX;gesture.ly=e.clientY;if(Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>7)gesture.moved=true;
   if(drag&&gesture.moved){if(rayAt(e).ray.intersectPlane(plane,tempVec)){drag.position.set(clamp(tempVec.x,-5,5),.55,clamp(tempVec.z,-4.5,4.6));draw()}}
   else if(gesture.moved&&!gesture.hit){yaw=clamp(yaw-dx*.006,-.52,.52);elevation=clamp(elevation+dy*.005,.91,1.42);orient();draw()}
  });
  function cancel(){if(drag){drag.position.copy(drag.userData.home);drag.scale.setScalar(1);drag=null;draw()}gesture=null}
  canvas.addEventListener('pointercancel',cancel);
- canvas.addEventListener('pointerup',e=>{if(!gesture||gesture.id!==e.pointerId)return;const g=gesture,hit=g.hit,moved=g.moved;gesture=null;if(drag){const card=drag,id=card.userData.id,validDrop=Math.abs(card.position.x-1.25)<2.45&&Math.abs(card.position.z)<1.75;drag=null;card.position.copy(card.userData.home);card.scale.setScalar(1);if(moved&&validDrop&&!busy()){play(id);return}if(!moved){selected=selected===id?null:id;if(selected!==null){card.position.y=.51;card.scale.setScalar(1.12)}draw();return}draw();return}
+ canvas.addEventListener('pointerup',e=>{if(!gesture||gesture.id!==e.pointerId)return;const g=gesture,hit=g.hit,moved=g.moved;gesture=null;if(drag){const card=drag,id=card.userData.id,validDrop=Math.abs(card.position.x-1.25)<2.45&&Math.abs(card.position.z)<1.75;drag=null;card.position.copy(card.userData.home);card.scale.setScalar(1);if(moved&&validDrop&&!busy()){play(id);return}if(!moved){for(const c of handGroup.children){c.position.copy(c.userData.home);c.scale.setScalar(1)}selected=selected===id?null:id;if(selected!==null){card.position.y=.51;card.scale.setScalar(1.12)}draw();return}draw();return}
   if(moved||busy()||!hit)return;const k=hit.userData.kind;if(k==='token'){token(hit.userData.action);return}if(view.turn!==me)return;if(k==='discard'&&selected!==null){play(selected);return}if(k==='draw')send({type:'draw-card'});
  });
  canvas.addEventListener('keydown',e=>{if(e.key==='Escape'){pendingWild=null;armed=false;rebuild();draw()}else if(e.key===' '&&view?.turn===me){e.preventDefault();unlock();send({type:'draw-card'})}});
