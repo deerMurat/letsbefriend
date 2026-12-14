@@ -51,7 +51,7 @@ function renderCardRoom(){
  if(!g){$('board').replaceChildren();$('hint').textContent='2–4 oyuncu • Arkadaşların masa koduyla katılsın';a.append(button(room.players[me]?.ready?'Hazır değilim':'Hazırım',()=>send({type:'ready'})));if(host)a.append(button('Kartları dağıt',()=>send({type:'start'}),'primary',room.players.length<2||!room.players.every(p=>p.ready)));return}
  if(g.winner!==null){$('hint').textContent=room.players[g.winner].name+' kazandı!';if(host)a.append(button('Yeni el',()=>send({type:'reset'})))}
  else{
-  const mine=g.turn===me;$('hint').textContent=mine?(g.pending?'+'+g.pending+' kart cezası • Uygun kartla yığ veya desteye dokun':'Kartı ortaya sürükle • Desteye dokun • Boş alanda kamerayı döndür'):room.players[g.turn].name+' düşünüyor…';
+  const mine=g.turn===me;$('hint').textContent=g.unoPending!==null?(g.unoPending===me?'Tek kart! UNO söylemek için süre başladı.':room.players[g.unoPending].name+' UNO söyleyebilir…'):mine?(g.pending?'+'+g.pending+' kart cezası • Uygun kartla yığ veya desteye dokun':'Kartı ortaya sürükle • Desteye dokun • Boş alanda kamerayı döndür'):room.players[g.turn].name+' düşünüyor…';
   if(mine){a.append(button('Kart çek',()=>cardView?cardView.action({type:'draw-card'}):send({type:'draw-card'}),'secondary accessible-roll',g.drawn!==null));
    const choices=document.createElement('div');choices.className='moves accessible-moves';
    for(const c of g.hand.filter(c=>g.legal.includes(c.id))){if(c.color==='wild'){for(const color of CARD_COLORS)choices.append(button((CARD_LABELS[c.value]||c.value)+' '+CARD_NAMES[color],()=>send({type:'play-card',id:c.id,color}),'secondary'))}else choices.append(button(CARD_NAMES[c.color]+' '+(CARD_LABELS[c.value]||c.value),()=>send({type:'play-card',id:c.id}),'secondary'))}
@@ -71,7 +71,7 @@ function renderCardRoom(){
   const expected=room,deadline=g.unoDeadline;
   if(local&&g.unoPending!==0){
    const actor=g.unoPending;
-   botTimer=setTimeout(()=>{if(room!==expected||localCards?.unoUntil!==deadline||localCards.unoPending!==actor)return;try{cardsAct(localCards,actor,{type:'uno'},cardRng);room.game=cardsView(localCards,0);render()}catch(e){toast(e.message)}},Math.min(Math.max(50,g.unoRemaining-100),g.unoAnimationRemaining+400+Math.random()*650));
+   botTimer=setTimeout(()=>{if(room!==expected||localCards?.unoUntil!==deadline||localCards.unoPending!==actor)return;try{cardsAct(localCards,actor,Date.now()>=deadline?{type:'expire-uno',deadline}:{type:'uno'},cardRng);room.game=cardsView(localCards,0);render()}catch(e){toast(e.message)}},Math.min(Math.max(50,g.unoRemaining-100),g.unoAnimationRemaining+400+Math.random()*650));
   }else if(host){
    unoTimer=setTimeout(()=>{if(room!==expected||room.game?.unoDeadline!==deadline)return;send({type:'expire-uno',deadline})},g.unoRemaining+100);
   }
