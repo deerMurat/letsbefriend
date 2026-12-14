@@ -1,7 +1,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {deck,newCards,cardsAct,cardsView,legalCards,legalBatch,cardBot,UNO_GRACE_MS,cardEffectDuration} from '../shared/cards.js';
+import {deck,newCards,cardsAct,cardsView,legalCards,legalBatch,cardBot,UNO_GRACE_MS,cardEffectDuration,cardTurnState} from '../shared/cards.js';
 function rng(seed=19){return (a,b)=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return a+Math.floor(seed/4294967296*(b-a))}}
 const act=(g,i,m,r,now=100000)=>{cardsAct(g,i,m,r,now);if(m.uno&&g.unoPending===i)cardsAct(g,i,{type:'uno'},r,now+1)};
 const r=rng(),card=(id,color,value)=>({id,color,value});
@@ -23,3 +23,15 @@ test('combo draw4 available with matching color, can stack across colors',()=>{c
 test('same-value multi-play is atomic and final color follows last card',()=>{const g=state();g.hands[0]=[card(220,'red','7'),card(221,'blue','7'),card(222,'yellow','1')];assert.ok(legalBatch(g,0,[220,221]));assert.throws(()=>cardsAct(g,0,{type:'play-cards',ids:[220,222]},r));assert.equal(g.hands[0].length,3);cardsAct(g,0,{type:'play-cards',ids:[220,221]},r);assert.equal(g.color,'blue');assert.equal(g.hands[0].length,1);assert.equal(g.unoPending,0);assert.equal(g.event.cards.length,2)});
 test('double draw4 stacks eight, ranks continue and no finished player draws',()=>{const g=newCards(4,r);g.color='red';g.hands[0]=[card(220,'wild','draw4'),card(221,'wild','draw4')];cardsAct(g,0,{type:'play-cards',ids:[220,221],color:'green'},r);assert.deepEqual(g.ranking,[0]);assert.equal(g.pending,8);assert.equal(g.turn,1);cardsAct(g,1,{type:'draw-card'},r);assert.equal(g.hands[1].length,15);assert.equal(g.hands[0].length,0);assert.equal(g.turn,2)});
 test('batch must start legal, reject duplicate IDs and classic batches',()=>{const g=state();g.hands[0]=[card(220,'red','7'),card(221,'blue','7')];assert.ok(!legalBatch(g,0,[221,220]));assert.ok(!legalBatch(g,0,[220,220]));g.stack=false;assert.ok(!legalBatch(g,0,[220,221]))});
+
+test('turn feedback distinguishes animation, UNO, opponent, finished seats and actionable turn',()=>{
+ const g=state();let v=cardsView(g,0);
+ assert.equal(cardTurnState(v,0,true),'incoming');assert.equal(cardTurnState(v,0,false),'ready');assert.equal(cardTurnState(v,1,false),'waiting');
+ cardsAct(g,0,{type:'play-card',id:200},r,1000);v=cardsView(g,1,1000);assert.equal(cardTurnState(v,1,false),'uno');
+ cardsAct(g,0,{type:'uno'},r,1001);v=cardsView(g,1,1001);assert.equal(cardTurnState(v,1,true),'incoming');assert.equal(cardTurnState(v,1,false),'ready');
+ assert.equal(cardTurnState({...v,ranking:[0]},0,false),'ranked');assert.equal(cardTurnState({...v,winner:0},1,false),'ended');
+});
+test('turn remains actionable when no card matches or draw penalty is pending',()=>{
+ const g=state();g.hands[0]=[card(220,'blue','7')];const v=cardsView(g,0);assert.equal(v.legal.length,0);assert.equal(cardTurnState(v,0,false),'ready');
+ g.pending=4;assert.equal(cardTurnState(cardsView(g,0),0,false),'ready');
+});
