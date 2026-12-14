@@ -74,7 +74,7 @@ export function make101Table(el,dispatch,notify){
  plaque('TAŞ AT','Seç / sürükle','#8c5738',4.65,2.40*stretch,2.0,{type:'discard-selected'});
  if(v.side)plaque('İADE','Yandaki taş','#805b36',-4.55,2.4*stretch,1.9,{type:'return-101'});
  }
- el.dataset.turn=active?'ready':'waiting';draw()
+ el.dataset.turn=active?'ready':'waiting';const hint=document.getElementById('hint');if(hint&&v.phase!=='end')hint.textContent=title+(active?(v.phase==='draw'?' • Desteye dokun':' • Taşlarını seç veya sürükle'):'');draw()
  }
  function fit(){const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;stretch=Math.min(1.55,Math.max(1,h/w*.83));renderer.setSize(w,h,false);const a=w/h,half=6.75+Math.abs(yaw)*2.5,vert=6.3*stretch;cam.left=-Math.max(half,vert*a);cam.right=-cam.left;cam.top=Math.max(vert,half/a);cam.bottom=-cam.top;cam.updateProjectionMatrix();orient();if(v&&!busy())rebuild();else draw()}
  function orient(){const r=28;cam.position.set(r*Math.cos(elev)*Math.sin(yaw),r*Math.sin(elev),r*Math.cos(elev)*Math.cos(yaw));cam.lookAt(0,0,0)}
@@ -88,7 +88,7 @@ export function make101Table(el,dispatch,notify){
  function sort(mode){if(!v)return;const h=v.hand,cmp=(a,b)=>{const x=natural(a,v.okey),y=natural(b,v.okey);return mode==='number'?x.n-y.n||COLORS.indexOf(x.color)-COLORS.indexOf(y.color):COLORS.indexOf(x.color)-COLORS.indexOf(y.color)||x.n-y.n};order=[...h].sort(cmp).map(t=>t.id);rebuild();updateControls()}
  function action(m){unlock101();if(m.type==='page'){page+=m.delta;rebuild();return}if(m.type==='sort'){sort(m.mode);return}if(m.type==='stage'){stage(m.mode);return}if(m.type==='suggest'){suggest(m.mode);return}if(m.type==='submit'){submit();return}if(m.type==='clear'){staged=[];selected=[];rebuild();updateControls();return}if(m.type==='discard-selected'){if(selected.length===1)send({type:'discard-101',id:selected[0]});else notify?.({error:'Atmak için tek taş seç.'});return}send(m)}
  function rayAt(e){const r=renderer.domElement.getBoundingClientRect(),ray=new T.Raycaster();ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),cam);return ray}
- function hit(e){const h=rayAt(e).intersectObjects([hand,publicTiles,labels],true);for(const x of h){let obj=x.object;while(obj&&!obj.userData.kind)obj=obj.parent;if(obj?.userData.kind)return obj}return null}
+ function hit(e,exclude=null){const h=rayAt(e).intersectObjects([hand,publicTiles,labels],true);for(const x of h){let obj=x.object;while(obj&&!obj.userData.kind)obj=obj.parent;if(obj?.userData.kind&&obj!==exclude&&obj.visible)return obj}return null}
  const plane=new T.Plane(new T.Vector3(0,1,0),-.4),tmp=new T.Vector3(),canvas=renderer.domElement;
  canvas.addEventListener('pointerdown',e=>{if(!e.isPrimary||!v)return;unlock101();const h=hit(e);gesture={id:e.pointerId,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,hit:h,moved:false};if(h?.userData.kind==='hand'&&!staged.flat().includes(h.userData.id)){drag=h;drag.position.y=.7;draw()}try{canvas.setPointerCapture(e.pointerId)}catch{}});
  canvas.addEventListener('pointermove',e=>{if(!gesture||gesture.id!==e.pointerId)return;const dx=e.clientX-gesture.lx,dy=e.clientY-gesture.ly;gesture.lx=e.clientX;gesture.ly=e.clientY;if(Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>7)gesture.moved=true;
@@ -97,7 +97,7 @@ export function make101Table(el,dispatch,notify){
  canvas.addEventListener('pointerup',e=>{if(!gesture||gesture.id!==e.pointerId)return;const q=gesture;gesture=null;
  if(drag){const d=drag,id=d.userData.id,pos=d.position.clone();drag=null;
  if(!q.moved){select(id);return}
- d.visible=false;const dest=hit(e);d.visible=true;
+ const dest=hit(e,d);
  if(ready()&&v.phase==='discard'&&dest?.userData.kind==='meld'){send({type:'extend-101',index:dest.userData.index,id});rebuild();return}
  if(ready()&&v.phase==='discard'&&pos.x>3.5&&Math.abs(pos.z-2.4*stretch)<1.1){send({type:'discard-101',id});rebuild();return}
  if(pos.z>3.0*stretch){const row=clamp(Math.round((pos.z/stretch-3.66)/1.13),0,1),col=clamp(Math.round(pos.x/.91+5),0,10),to=Math.min(order.length-1,row*11+col);order=order.filter(x=>x!==id);order.splice(to,0,id)}
@@ -110,7 +110,7 @@ export function make101Table(el,dispatch,notify){
  const moved=[],actor=event.actor,p=seat(actor,3.9),from=new T.Vector3(0,.4,0),to=new T.Vector3(p.x,.4,p.z);
  if(event.type==='draw'||event.type==='side'||event.type==='discard'||event.type==='extend'||event.type==='open'){
  const count=event.type==='open'?Math.min(12,event.count):1;
- for(let i=0;i<count;i++){const obj=tile(event.tile||null,'fx',.85);fx.add(obj);moved.push({obj,from:event.type==='draw'?new T.Vector3(1.3,.5,-2*stretch):event.type==='side'?new T.Vector3(-3,.4,0):to.clone(),to:event.type==='draw'||event.type==='side'?to.clone():event.type==='discard'?new T.Vector3(p.x*.75,.3,p.z*.75):new T.Vector3((i%6-2.5)*.8,.3,Math.floor(i/6)*.7)})}}
+ for(let i=0;i<count;i++){const obj=tile(event.tile||(event.type==='draw'&&actor===me?v.hand.find(t=>!prev?.hand.some(x=>x.id===t.id)):null)||null,'fx',.85);fx.add(obj);moved.push({obj,from:event.type==='draw'?new T.Vector3(1.3,.5,-2*stretch):event.type==='side'?new T.Vector3(-3,.4,0):to.clone(),to:event.type==='draw'||event.type==='side'?to.clone():event.type==='discard'?new T.Vector3(p.x*.75,.3,p.z*.75):new T.Vector3((i%6-2.5)*.8,.3,Math.floor(i/6)*.7)})}}
  if(event.type==='deal'){for(let i=0;i<16;i++){const obj=tile(null,'fx',.55),p=seat(i%4,3.9);fx.add(obj);moved.push({obj,from:new T.Vector3(1.3,.4,-2*stretch),to:new T.Vector3(p.x,.3,p.z)})}}
  if(event.type==='open'||event.type==='finish'){const tag=plaque(event.type==='finish'?'EL BİTTİ':event.mode==='pairs'?'ÇİFT AÇILDI':'PER AÇILDI',event.type==='open'?event.count+' taş':'','#99722d',0,.75*stretch,3.6,null,fx);tag.position.y=.7}
  sound(event.type);
