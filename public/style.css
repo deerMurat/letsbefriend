@@ -84,3 +84,19 @@ body.playing-ludo #room.cards-active #hint[data-turn="ready"]{background:#145d48
 body.playing-ludo #room.cards-active #hint[data-turn="incoming"]{background:#4b4431;color:#fff0c8}
 body.playing-ludo #room.cards-active #hint[data-turn="uno"]{background:#6e2f43;color:#fff0d9}
 @media(prefers-reduced-motion:reduce){body.playing-ludo #room.cards-active #hint{transition:none}}
+
+#okey-mode:not([hidden]){display:grid;gap:8px}
+body.playing-ludo:has(#room.okey-active:not(.webgl-fallback)) main{padding:0}
+body.playing-ludo #room.okey-active{background:#101d29;color:#f8e9cc;gap:0}
+body.playing-ludo #room.okey-active>.section-title{padding:max(5px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 3px max(8px,env(safe-area-inset-left))}
+body.playing-ludo #room.okey-active #room-title{font-size:16px;color:#fff1d2}
+body.playing-ludo #room.okey-active #room-code{font-size:10px;color:#b7c9ca}
+body.playing-ludo #room.okey-active #leave{background:#29434b;color:#f8e9cc;border-color:#627477;min-height:30px}
+body.playing-ludo #room.okey-active .board-panel{border:0;border-radius:0;background:#101d29}
+body.playing-ludo #room.okey-active #hint{background:#203e37;color:#f7e5be;text-align:center;font-size:11px;min-height:22px;padding:3px 5px}
+body.playing-ludo #room.okey-active #board[data-turn="ready"]::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 -10px 25px -12px #6bffb3}
+body.playing-ludo #room.okey-active #actions{display:flex;flex-direction:column;align-items:stretch;padding:2px max(5px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));gap:3px}
+body.playing-ludo #room.okey-active .okey-controls{display:flex;flex-wrap:wrap;gap:3px;justify-content:center}
+body.playing-ludo #room.okey-active #actions button{min-height:28px;font-size:10px;padding:4px 7px;white-space:nowrap}
+body.playing-ludo #room.okey-active #actions button.secondary{background:#28434b;color:#f7e9cf;border-color:#526c72}
+.okey-preview{font-size:10px;text-align:center;color:#e7c88b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:15px}
