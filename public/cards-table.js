@@ -1,6 +1,6 @@
 
 import * as T from '/three.js';
-import {COLORS,COLOR_NAMES,LABELS,cardEffectDuration} from '/shared/cards.js';
+import {COLORS,COLOR_NAMES,LABELS,cardEffectDuration,cardTurnState} from '/shared/cards.js';
 const PALETTE={red:'#e52e49',yellow:'#eab62b',green:'#16b58a',blue:'#267eea',wild:'#24243e'};
 const FACE={skip:'⊘',reverse:'⇄',draw2:'+2',wild:'✦',draw4:'+4'};
 const EFX={skip:{name:'DURDUR!',duration:1050,shape:'shield'},reverse:{name:'YÖN DEĞİŞTİ',duration:1250,shape:'vortex'},draw2:{name:'+2 KART',duration:1350,shape:'stack'},draw4:{name:'+4 KART',duration:1600,shape:'stack'},wild:{name:'RENK DEĞİŞTİ',duration:1400,shape:'rainbow'}};
@@ -118,10 +118,9 @@ const floor=new T.Mesh(getGeo('floor',()=>new T.PlaneGeometry(200,200)),mat('#10
  function updateTurn(animate=true){
   clearTimeout(turnTimer);turnTimer=0;if(disposed||!view)return;
   const mine=view.winner===null&&!view.ranking.includes(me)&&view.turn===me;
-  const ready=mine&&view.unoPending===null&&!busy();
-  const state=view.winner!==null?'ended':view.ranking.includes(me)?'ranked':view.unoPending!==null?'uno':ready?'ready':mine?'incoming':'waiting';
+  const state=cardTurnState(view,me,busy()),ready=state==='ready';
   const oldReady=wasReady;wasReady=ready;el.dataset.turn=state;
-  const hint=document.getElementById('hint');if(hint)hint.dataset.turn=state;
+  const hint=document.getElementById('hint');if(hint){hint.dataset.turn=state;if(ready){const base=hint.textContent.replace(/^SIRA SENDE! • /,'');const msg=base.startsWith('Sıra sana geçiyor')?(view.pending?'+'+view.pending+' çek veya kombo yap':view.legal.length?'Işıklı kartlarını oyna • Aynı değerleri birlikte atabilirsin':'Desteye dokunarak kart çek'):base;const label='SIRA SENDE! • '+msg;if(hint.textContent!==label)hint.textContent=label}else if(state==='incoming')hint.textContent='Sıra sana geçiyor • Animasyon bitiyor';}
   for(const c of handGroup.children){if(c.userData.legalGlow)c.userData.legalGlow.visible=ready}
   const key=state+':'+view.turn+':'+view.pending+':'+view.legal.length+':'+(pendingWild!==null);
   if(key!==turnKey){
@@ -232,7 +231,7 @@ const floor=new T.Mesh(getGeo('floor',()=>new T.PlaneGeometry(200,200)),mat('#10
  function select(id){
   if(selected.includes(id)){selected=selected.filter(x=>x!==id);if(selected.length&&!view.legal.includes(selected[0]))selected=[]}
   else if(eligible(id)){const first=view.hand.find(c=>c.id===selected[0]),card=view.hand.find(c=>c.id===id);selected=view.stack&&view.drawn===null&&first&&first.value===card.value?[...selected,id]:[id]}
-  syncSelection();if(selected.length>1)document.getElementById('hint').textContent=selected.length+' kart seçildi • Birini ortaya sürükle veya atılan desteye dokun';
+  syncSelection();if(selected.length>1)document.getElementById('hint').textContent='SIRA SENDE! • '+selected.length+' kart seçildi • Birini ortaya sürükle veya atılan desteye dokun';
  }
  function play(id,color){
   const ids=Array.isArray(id)?id:[id];
