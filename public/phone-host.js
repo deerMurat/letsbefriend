@@ -27,7 +27,7 @@ export function phoneTransport(receive,status){
   peer.on('disconnected',()=>{if(gen!==epoch||!peer)return;try{peer.reconnect()}catch{fail('Bağlantı kesildi. Yeniden katıl.')}});
   peer.on('connection',c=>{if(m.type==='create')accept(c,gen);else c.close()});
   peer.on('open',id=>{if(gen!==epoch||!pending)return;
-   if(m.type==='create'){try{hostId=id;engine=makeRoom(code,m.kind??'ludo',id,m.name,randomInt);pending=false;clearTimeout(timeout);status('● Telefon masa sahibi');broadcast()}catch(e){fail(e.message)}return}
+   if(m.type==='create'){try{hostId=id;engine=makeRoom(code,m.kind??'ludo',id,m.name,randomInt,{stack:m.stack!==false});pending=false;clearTimeout(timeout);status('● Telefon masa sahibi');broadcast()}catch(e){fail(e.message)}return}
    guest=peer.connect(prefix+code,{reliable:true,serialization:'json'});
    guest.on('open',()=>{if(gen===epoch)push(guest,{type:'join',name:m.name})});
    guest.on('data',data=>{if(gen!==epoch||!data||typeof data!=='object')return;if(data.type==='room'){pending=false;clearTimeout(timeout);status('● Telefona bağlı')}receive(data)});
