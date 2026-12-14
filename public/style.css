@@ -57,3 +57,9 @@ body.playing-ludo #room.cards-active:not(.webgl-fallback) #actions{min-height:0;
 body.playing-ludo #room.cards-active:not(.webgl-fallback) #actions>button:not(.accessible-roll){font-size:11px;min-height:30px}
 body.playing-ludo #room.cards-active.webgl-fallback .accessible-moves{max-height:45vh;overflow:auto}
 body.playing-ludo #room.cards-active.webgl-fallback .room-grid{grid-template-rows:auto minmax(0,1fr) auto auto}
+
+/* Emergency UNO interaction remains visible even while the 3D effects play. */
+body.playing-ludo #room.cards-active #actions .uno-call{position:absolute;z-index:6;bottom:clamp(34px,8vh,65px);left:50%;transform:translateX(-50%);min-width:158px;min-height:46px;padding:9px 18px;border:2px solid #ffda82;border-radius:15px;color:#fff9ed;background:linear-gradient(110deg,#b52f49,#e15a46);font-size:16px;font-weight:900;box-shadow:0 3px 0 #792b3e,0 0 22px #ffac5b55;touch-action:manipulation;white-space:nowrap;overflow:hidden}
+body.playing-ludo #room.cards-active #actions .uno-call::after{content:'';position:absolute;left:0;bottom:0;height:4px;width:calc(var(--uno-progress,1)*100%);background:#fff0a0;transition:width .07s linear}
+body.playing-ludo #room.cards-active #actions .uno-call:disabled{opacity:.6}
+body.playing-ludo #room.cards-active.webgl-fallback #actions .uno-call{position:relative;left:auto;bottom:auto;transform:none}
