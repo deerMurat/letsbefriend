@@ -33,3 +33,6 @@ Cihaz testi, fiziksel zar, yeniden bağlantı ve kayıt, kart/taş motorları, R
 
 ## v0.4 – Telefon ev sahibi (PWA)
 Web derlemesi: `npm run build`. HTTPS üzerinden yayınlanan sürüm PeerJS Cloud sinyalleşmesi ile WebRTC veri kanalları kurar. Masa sahibi tarayıcısı oyun durumunu tutar; bilgisayar gerekmez. İlk bağlantı için internet gerekir. Aynı Wi-Fi önerilir; NAT ve ağ kısıtları bağlantıyı engelleyebilir. Telefonu kilitlemek veya uygulamayı kapatmak masayı kesebilir. Tek cihazda oyun önbellekle çevrimdışı kullanılabilir. Yerel Node sunucusu korunmuştur.
+
+## v0.5 — Klasik Kızma Birader
+11×11 ahşap tahta, 40 dış rota hücresi, her renge dört farklı ev noktası. Ev yolunda başka kendi piyonunun üzerinden geçilemez; dört farklı ev noktasına ulaşınca kazanılır. Başlangıç kareleri güvenli, 6 ve yakalamada ek sıra. 1–3 yerel bot; kolay rastgele, normal hedef/ileri hareket, zor ek tehdit değerlendirmesi. Botlar normal zar olasılığı kullanır, ağ gerekmez. P2P v2 bağlantı kodları önceki sürümden ayrıdır.
