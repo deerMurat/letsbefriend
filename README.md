@@ -30,3 +30,6 @@ Node.js 20+ kurulu olmalı. Windows: depoyu indir/klonla, `start.bat` çalışt�
 
 ## Sonraki hedefler
 Cihaz testi, fiziksel zar, yeniden bağlantı ve kayıt, kart/taş motorları, Renkli Kartlar, Okey, 101, botlar ve ortak ekran.
+
+## v0.4 – Telefon ev sahibi (PWA)
+Web derlemesi: `npm run build`. HTTPS üzerinden yayınlanan sürüm PeerJS Cloud sinyalleşmesi ile WebRTC veri kanalları kurar. Masa sahibi tarayıcısı oyun durumunu tutar; bilgisayar gerekmez. İlk bağlantı için internet gerekir. Aynı Wi-Fi önerilir; NAT ve ağ kısıtları bağlantıyı engelleyebilir. Telefonu kilitlemek veya uygulamayı kapatmak masayı kesebilir. Tek cihazda oyun önbellekle çevrimdışı kullanılabilir. Yerel Node sunucusu korunmuştur.
