@@ -47,11 +47,11 @@ function renderCardRoom(){
  const g=room.game,me=local?0:room.players.findIndex(p=>p.id===you),host=local||room.host===you;
  $('room-title').textContent='Renkli Kartlar';$('room-code').textContent=local?'Botlara karşı · '+(g.stack?'Kombo modu':'Klasik mod'):'Masa kodu: '+room.code;
  $('room').classList.remove('webgl-fallback');$('players').replaceChildren();const a=$('actions');a.replaceChildren();$('log').textContent='';
- for(const [i,p] of room.players.entries()){const row=document.createElement('div');row.className='player'+(g?.turn===i?' active':'');const name=document.createElement('span');name.textContent=p.name+(i===me?' (sen)':p.bot?' (bot)':'');const info=document.createElement('small');info.textContent=g?g.counts[i]+' kart':p.ready?'Hazır':'Bekliyor';row.append(name,info);$('players').append(row)}
+ for(const [i,p] of room.players.entries()){const row=document.createElement('div');row.className='player'+(g?.turn===i?' active':'');const name=document.createElement('span');name.textContent=p.name+(i===me?' (sen)':p.bot?' (bot)':'');const info=document.createElement('small');info.textContent=g?(g.ranking.includes(i)?(g.ranking.indexOf(i)+1)+'. sıra':g.counts[i]+' kart'):p.ready?'Hazır':'Bekliyor';row.append(name,info);$('players').append(row)}
  if(!g){$('board').replaceChildren();$('hint').textContent='2–4 oyuncu • Arkadaşların masa koduyla katılsın';a.append(button(room.players[me]?.ready?'Hazır değilim':'Hazırım',()=>send({type:'ready'})));if(host)a.append(button('Kartları dağıt',()=>send({type:'start'}),'primary',room.players.length<2||!room.players.every(p=>p.ready)));return}
- if(g.winner!==null){$('hint').textContent=room.players[g.winner].name+' kazandı!';if(host)a.append(button('Yeni el',()=>send({type:'reset'})))}
+ if(g.winner!==null){$('hint').textContent=g.ranking.map((id,i)=>(i+1)+'. '+room.players[id].name).join(' • ');if(host)a.append(button('Yeni el',()=>send({type:'reset'})))}
  else{
-  const mine=g.turn===me;$('hint').textContent=g.unoPending!==null?(g.unoPending===me?'Tek kart! UNO söylemek için süre başladı.':room.players[g.unoPending].name+' UNO söyleyebilir…'):mine?(g.pending?'+'+g.pending+' kart cezası • Uygun kartla yığ veya desteye dokun':'Kartı ortaya sürükle • Desteye dokun • Boş alanda kamerayı döndür'):room.players[g.turn].name+' düşünüyor…';
+  const mine=g.turn===me&&!g.ranking.includes(me);$('hint').textContent=g.ranking.includes(me)?(g.ranking.indexOf(me)+1)+'. sırada bitirdin • Diğer oyuncular devam ediyor':g.unoPending!==null?(g.unoPending===me?'Tek kart! UNO söylemek için süre başladı.':room.players[g.unoPending].name+' UNO söyleyebilir…'):mine?(g.pending?'+'+g.pending+' kart cezası • Uygun kartla yığ veya desteye dokun':'Aynı değerleri dokunarak seç • Ortaya sürükle • Desteden çek'):room.players[g.turn].name+' düşünüyor…';
   if(mine){a.append(button('Kart çek',()=>cardView?cardView.action({type:'draw-card'}):send({type:'draw-card'}),'secondary accessible-roll',g.drawn!==null));
    const choices=document.createElement('div');choices.className='moves accessible-moves';
    for(const c of g.hand.filter(c=>g.legal.includes(c.id))){if(c.color==='wild'){for(const color of CARD_COLORS)choices.append(button((CARD_LABELS[c.value]||c.value)+' '+CARD_NAMES[color],()=>send({type:'play-card',id:c.id,color}),'secondary'))}else choices.append(button(CARD_NAMES[c.color]+' '+(CARD_LABELS[c.value]||c.value),()=>send({type:'play-card',id:c.id}),'secondary'))}
@@ -82,7 +82,7 @@ function renderCardRoom(){
   function step(){
    if(room!==expected||!localCards||localCards.winner!==null||localCards.turn!==actor)return;
    if(cardView?.busy()){botTimer=setTimeout(step,180+Math.random()*220);return}
-   const action=cardBot(localCards,actor,botDifficulty),think=action.type==='play-card'?450+Math.random()*650:200+Math.random()*400;
+   const action=cardBot(localCards,actor,botDifficulty),think=['play-card','play-cards'].includes(action.type)?450+Math.random()*650:200+Math.random()*400;
    cardView?.previewBot(actor,action);
    botTimer=setTimeout(()=>{if(room!==expected||localCards?.turn!==actor||localCards.winner!==null)return;try{cardsAct(localCards,actor,action,cardRng);room.game=cardsView(localCards,0);render()}catch(e){toast(e.message)}},think)
   }
