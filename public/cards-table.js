@@ -39,7 +39,7 @@ export function makeCardsTable(el,dispatch){
  const camera=new T.OrthographicCamera(-7,7,7,-7,.1,90);let yaw=0,elevation=1.12;
  const light=new T.DirectionalLight('#ffe4c0',2.1);light.position.set(-6,12,8);scene.add(light,new T.HemisphereLight('#f0f8ff','#294047',2.0));
  const table=new T.Group(),seats=new T.Group(),handGroup=new T.Group(),pileGroup=new T.Group(),tokens=new T.Group(),effects=new T.Group();scene.add(table,seats,handGroup,pileGroup,tokens,effects);
- const geo=new Map(),mats=new Map(),textures=new Map();let view=null,players=[],me=0,drag=null,selected=[],pendingWild=null,armed=false,fx=null,animation=0,disposed=false,gesture=null,pointerFrame=0,transients=[],lockUntil=0,graceUntil=0,previewFrame=0;
+ const geo=new Map(),mats=new Map(),textures=new Map();const portraitStretch=()=>Math.min(1.48,Math.max(1,el.clientHeight/Math.max(1,el.clientWidth)*.82));let stretch=portraitStretch();table.scale.z=stretch;let view=null,players=[],me=0,drag=null,selected=[],pendingWild=null,armed=false,fx=null,animation=0,disposed=false,gesture=null,pointerFrame=0,transients=[],lockUntil=0,graceUntil=0,previewFrame=0;
  const getGeo=(k,fn)=>{if(!geo.has(k))geo.set(k,fn());return geo.get(k)};
  function mat(color){if(!mats.has(color))mats.set(color,new T.MeshStandardMaterial({color,roughness:.67}));return mats.get(color)}
  function cylinder(r,h,color,x,y,z,parent=table){const m=new T.Mesh(getGeo('c'+r+','+h,()=>new T.CylinderGeometry(r,r,h,64)),mat(color));m.position.set(x,y,z);parent.add(m);return m}
@@ -71,9 +71,9 @@ const floor=new T.Mesh(getGeo('floor',()=>new T.PlaneGeometry(200,200)),mat('#10
   const texture=textTexture(title,subtitle,bg),m=new T.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false}),mesh=new T.Mesh(getGeo('label'+width,()=>new T.PlaneGeometry(width,width*.3125)),m);mesh.rotation.x=-Math.PI/2;mesh.position.set(x,.12,z);mesh.userData={kind:'token',action,ephemeral:true};parent.add(mesh);return mesh
  }
  function clearLabels(parent){for(const child of [...parent.children])if(child.userData.ephemeral){child.material.map?.dispose();child.material.dispose()}else if(child.userData.seatGlow)child.material.dispose();parent.clear()}
- function handPositions(n){const a=Math.min(1.12,9.5/Math.max(1,n-1));return Array.from({length:n},(_,i)=>new T.Vector3((i-(n-1)/2)*a,.23+i*.009,4.05+Math.min(.25,Math.abs(i-(n-1)/2)*.013)))}
+ function handPositions(n){const a=Math.min(1.12,9.5/Math.max(1,n-1));return Array.from({length:n},(_,i)=>new T.Vector3((i-(n-1)/2)*a,.23+i*.009,4.05*stretch+Math.min(.25,Math.abs(i-(n-1)/2)*.013)))}
  function seatAngle(i){const offset=(i-me+players.length)%players.length;return offset*Math.PI*2/players.length}
- function seatPosition(i,r=4.55){const a=seatAngle(i);return new T.Vector3(Math.sin(a)*r,.13,Math.cos(a)*r)}
+ function seatPosition(i,r=4.55){const a=seatAngle(i);return new T.Vector3(Math.sin(a)*r,.13,Math.cos(a)*r*stretch)}
  function rebuild(){
   if(!view)return;clearLabels(seats);clear(handGroup);clear(pileGroup);clearLabels(tokens);drag=null;selected=[];
   players.forEach((p,i)=>{const pos=seatPosition(i,i===me?5.48:4.65),rank=view.ranking.indexOf(i)+1,active=view.turn===i&&view.winner===null&&!rank,won=rank>0,subtitle=won?rank+'. SIRADA BİTİRDİ':(view.counts[i]+' KART'+(active?' • SIRA SENDE':'')+(view.counts[i]===1?' • UNO':''));
@@ -102,7 +102,7 @@ const floor=new T.Mesh(getGeo('floor',()=>new T.PlaneGeometry(200,200)),mat('#10
   for(let i=0;i<4;i++){const x=(i-1.5)*1.48;plaque(tokens,COLOR_NAMES[COLORS[i]],'',PALETTE[COLORS[i]],x,2.16,1.35,{type:'choose-color',color:COLORS[i]})}plaque(tokens,'İPTAL','','#405468',4.1,2.16,1.25,{type:'cancel-color'});
  }
  function draw(){if(!disposed)renderer.render(scene,camera)}
- function fit(){const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);const aspect=w/h;const half=5.85,vert=5.65;camera.left=-Math.max(half,vert*aspect);camera.right=-camera.left;camera.top=Math.max(vert,half/aspect);camera.bottom=-camera.top;camera.updateProjectionMatrix();orient();draw()}
+ function fit(){const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;const newStretch=portraitStretch();if(Math.abs(newStretch-stretch)>.02){stretch=newStretch;table.scale.z=stretch;if(view&&!busy())rebuild()}renderer.setSize(w,h,false);const aspect=w/h;const half=5.85,vert=5.85*stretch;camera.left=-Math.max(half,vert*aspect);camera.right=-camera.left;camera.top=Math.max(vert,half/aspect);camera.bottom=-camera.top;camera.updateProjectionMatrix();orient();draw()}
  function orient(){const r=25;camera.position.set(r*Math.cos(elevation)*Math.sin(yaw),r*Math.sin(elevation),r*Math.cos(elevation)*Math.cos(yaw));camera.lookAt(0,0,0);for(const child of seats.children)if(child.userData.ephemeral)child.quaternion.setFromAxisAngle(new T.Vector3(0,1,0),yaw).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-Math.PI/2))}
  function clearFx(){auraLight.intensity=0;glowMat.opacity=.24;cancelAnimationFrame(animation);animation=0;for(const child of effects.children){if(child.userData.ephemeral){child.material.map?.dispose();child.material.dispose()}if(child.userData.fxMaterial)child.material.dispose()}effects.clear();transients=[];fx=null;lockUntil=0}
  function launchFx(event,previous){
@@ -112,7 +112,7 @@ const floor=new T.Mesh(getGeo('floor',()=>new T.PlaneGeometry(200,200)),mat('#10
   const start=performance.now();lockUntil=start+duration;fx={event,start,duration};
   if(event.type==='deal'){for(const c of handGroup.children)c.visible=false;fx.deal=true}
   if(event.type==='play'&&card){
-   const played=event.cards||[card];played.forEach((c,i)=>{const fly=cardMesh(c);const from=event.actor===me?new T.Vector3((i-(played.length-1)/2)*.36,.45,4.05):seatPosition(event.actor,3.3);fly.position.copy(from);effects.add(fly);transients.push({mesh:fly,from,to:new T.Vector3(1.25,.29+i*.018,0),start:i*.035,end:.37+i*.035,kind:'fly'})});
+   const played=event.cards||[card];played.forEach((c,i)=>{const fly=cardMesh(c);const from=event.actor===me?new T.Vector3((i-(played.length-1)/2)*.36,.45,4.05*stretch):seatPosition(event.actor,3.3);fly.position.copy(from);effects.add(fly);transients.push({mesh:fly,from,to:new T.Vector3(1.25,.29+i*.018,0),start:i*.035,end:.37+i*.035,kind:'fly'})});
    const top=pileGroup.children.at(-1);if(top)top.visible=false;fx.top=top;
    const palette=event.color||card.color,base=PALETTE[palette]||'#f4d778',count=reduced()?0:Math.min(120,spec?24+multi*16:12+num*4);
    fx.color=base;fx.strength=multi;glowMat.color.set(base);auraLight.color.set(base);
@@ -140,10 +140,10 @@ const floor=new T.Mesh(getGeo('floor',()=>new T.PlaneGeometry(200,200)),mat('#10
     if(!spec){
      for(let i=0;i<Math.max(1,num);i++){const a=i/Math.max(1,num)*Math.PI*2;const ring=new T.Mesh(getGeo('number-mark',()=>new T.TorusGeometry(.18,.033,6,18)),mat(base));ring.rotation.x=-Math.PI/2;effects.add(ring);transients.push({mesh:ring,kind:'number',a,index:i,strength:multi})}
     }
-    if(event.winner!==null&&event.winner!==undefined){for(let i=0;i<64;i++){const mesh=new T.Mesh(getGeo('confetti',()=>new T.BoxGeometry(.09,.025,.18)),mat(PALETTE[COLORS[i%4]]));effects.add(mesh);transients.push({mesh,kind:'confetti',a:i*.618*Math.PI*2,dist:1+(i%17)*.21,phase:i*.19,scale:1})}}
+    if(event.rank||event.winner!==null&&event.winner!==undefined){for(let i=0;i<64;i++){const mesh=new T.Mesh(getGeo('confetti',()=>new T.BoxGeometry(.09,.025,.18)),mat(PALETTE[COLORS[i%4]]));effects.add(mesh);transients.push({mesh,kind:'confetti',a:i*.618*Math.PI*2,dist:1+(i%17)*.21,phase:i*.19,scale:1})}}
    }
 
-   const label=event.winner!==null&&event.winner!==undefined?'ZAFER!':spec?(event.pending?'+'+event.pending+' KART':spec.name):String(card.value)+' • '+COLOR_NAMES[palette];
+   const label=event.rank?event.rank+'. SIRA!':event.winner!==null&&event.winner!==undefined?'ZAFER!':spec?(event.pending?'+'+event.pending+' KART':spec.name):String(card.value)+' • '+COLOR_NAMES[palette];
    const subtitle=event.rank?event.rank+'. SIRADA BİTİRDİ':combo>1?(combo>=5?'EFSANE ZİNCİR':combo>=3?'SÜPER KOMBO':'KOMBO')+' ×'+combo:view.counts[event.actor]===1?'TEK KART!':'';
    const banner=plaque(effects,label,subtitle,base,0,-2.5,3.8);banner.position.y=.40;transients.push({mesh:banner,kind:'banner'});
    sound(card,combo);
@@ -181,7 +181,7 @@ const floor=new T.Mesh(getGeo('floor',()=>new T.PlaneGeometry(200,200)),mat('#10
   if(g.hand.length!==2)armed=false;if(changed){rebuild();launchFx(g.event,previous)}else{if(!busy()){rebuild();draw()}}
  }
  function busy(){return performance.now()<Math.max(lockUntil,graceUntil)}
- function send(m){if(busy()&&m.type!=='uno')return;if(view.winner!==null)return;dispatch(m)}
+ function send(m){if(busy()&&m.type!=='uno')return;if(view.winner!==null||view.ranking.includes(me))return;dispatch(m)}
 
  function eligible(id){if(view.legal.includes(id))return true;if(!view.stack||view.drawn!==null||!selected.length)return false;const first=view.hand.find(c=>c.id===selected[0]),card=view.hand.find(c=>c.id===id);return !!first&&!!card&&first.value===card.value}
  function syncSelection(){
@@ -194,7 +194,7 @@ const floor=new T.Mesh(getGeo('floor',()=>new T.PlaneGeometry(200,200)),mat('#10
  function select(id){
   if(selected.includes(id)){selected=selected.filter(x=>x!==id);if(selected.length&&!view.legal.includes(selected[0]))selected=[]}
   else if(eligible(id)){const first=view.hand.find(c=>c.id===selected[0]),card=view.hand.find(c=>c.id===id);selected=view.stack&&view.drawn===null&&first&&first.value===card.value?[...selected,id]:[id]}
-  syncSelection();
+  syncSelection();if(selected.length>1)document.getElementById('hint').textContent=selected.length+' kart seçildi • Birini ortaya sürükle veya atılan desteye dokun';
  }
  function play(id,color){
   const ids=Array.isArray(id)?id:[id];
@@ -218,7 +218,7 @@ const floor=new T.Mesh(getGeo('floor',()=>new T.PlaneGeometry(200,200)),mat('#10
  canvas.addEventListener('pointerup',e=>{
   if(!gesture||gesture.id!==e.pointerId)return;
   const g=gesture,hit=g.hit,moved=g.moved;gesture=null;
-  if(drag){const card=drag,id=card.userData.id,validDrop=Math.abs(card.position.x-1.25)<2.45&&Math.abs(card.position.z)<1.75;drag=null;card.position.copy(card.userData.home);card.scale.setScalar(1.28);
+  if(drag){const card=drag,id=card.userData.id,validDrop=Math.abs(card.position.x-1.25)<2.45&&Math.abs(card.position.z)<1.95;drag=null;card.position.copy(card.userData.home);card.scale.setScalar(1.28);
    if(moved&&validDrop&&!busy()){const first=view.hand.find(c=>c.id===selected[0]),same=first&&first.value===card.userData.card.value;const ids=same&&view.stack&&view.drawn===null?(selected.includes(id)?selected:[...selected,id]):[id];play(ids);return}
    if(!moved){select(id);return}syncSelection();return;
   }
